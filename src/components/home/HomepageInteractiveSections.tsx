@@ -1275,7 +1275,7 @@ export function TrendingBooksSection({ dbBooks = [] }: { dbBooks?: Book[] }) {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-8">
           {books.map((b, idx) => {
             const useFallback = Boolean(fallbackMap[b.id]);
             const currentViews = viewsMap[b.id] ?? b.viewCount ?? 1200;
@@ -1309,7 +1309,7 @@ export function TrendingBooksSection({ dbBooks = [] }: { dbBooks?: Book[] }) {
                   onClick={() => handleOpenOverview(b)}
                   className="my-auto py-2 flex flex-col items-center cursor-pointer"
                 >
-                  <div className="animate-book-float relative w-full max-w-[210px] aspect-[2/3] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/60 shadow-[0_22px_45px_rgba(0,0,0,0.9)] group-hover:border-[#F7DF8B] transition-transform duration-500">
+                  <div className="animate-book-float relative w-full max-w-[360px] aspect-[2/3] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/60 shadow-[0_22px_45px_rgba(0,0,0,0.9)] group-hover:border-[#F7DF8B] transition-transform duration-500">
                     <img
                       src={useFallback ? b.fallbackCover : b.coverUrl}
                       alt={b.title}
