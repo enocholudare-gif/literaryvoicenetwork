@@ -312,6 +312,11 @@ export function SiteShell({
       href: "/magazine",
     },
     {
+      id: "award",
+      label: "Award",
+      href: "/award",
+    },
+    {
       id: "programming",
       label: "Programming",
       href: "/shows",
@@ -390,6 +395,12 @@ export function SiteShell({
           label: "World News",
           desc: "Global literary & cultural headlines",
           icon: Newspaper,
+        },
+        {
+          href: "/award",
+          label: "Award",
+          desc: "Featured awards in full landscape view",
+          icon: Award,
         },
         {
           href: "/awards",

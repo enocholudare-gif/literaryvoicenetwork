@@ -3,10 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen, ExternalLink, Eye, Star } from "lucide-react";
+import { isAwardBook } from "@/lib/awards";
 import type { Book } from "@/lib/db/types";
 
 export function EditorialBookGrid({ initialBooks }: { initialBooks: Book[] }) {
-  const [books, setBooks] = useState<Book[]>(initialBooks);
+  const [books, setBooks] = useState<Book[]>(() =>
+    initialBooks.filter((b) => !isAwardBook(b))
+  );
 
   useEffect(() => {
     const syncBooks = async () => {
@@ -47,7 +50,7 @@ export function EditorialBookGrid({ initialBooks }: { initialBooks: Book[] }) {
         }
       } catch {}
 
-      setBooks(merged);
+      setBooks(merged.filter((b) => !isAwardBook(b)));
     };
 
     syncBooks();
@@ -102,7 +105,7 @@ export function EditorialBookGrid({ initialBooks }: { initialBooks: Book[] }) {
             className="group rounded-3xl bg-white border border-[#D4AF37]/35 p-6 flex flex-col justify-between hover:border-[#AA7C11] hover:shadow-xl transition-all"
           >
             <div>
-              <div className="aspect-[3/4] w-full rounded-2xl overflow-hidden mb-4 relative bg-neutral-900 border border-neutral-200">
+              <div className="h-[380px] sm:h-[420px] w-full rounded-2xl overflow-hidden mb-4 relative bg-neutral-900 p-2 border border-neutral-200 flex items-center justify-center">
                 <img
                   src={cover}
                   alt={book.title}
@@ -110,7 +113,7 @@ export function EditorialBookGrid({ initialBooks }: { initialBooks: Book[] }) {
                     (e.currentTarget as HTMLImageElement).src =
                       "/media/covers/the-first.jpg";
                   }}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-300"
                 />
                 <span className="absolute top-3 left-3 rounded-full bg-gold-gradient px-2.5 py-0.5 text-[9px] font-bold text-[#050505] uppercase tracking-wider">
                   Editorial

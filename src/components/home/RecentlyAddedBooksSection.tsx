@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
+import { isAwardBook } from "@/lib/awards";
 import type { Book } from "@/lib/db/types";
 
 const FALLBACK_COVER = "/media/covers/pride-and-prejudice.png";
@@ -14,7 +15,9 @@ const FALLBACK_COVER = "/media/covers/pride-and-prejudice.png";
 export function RecentlyAddedBooksSection({ books }: { books: Book[] }) {
   const ref = useRef<HTMLElement | null>(null);
   const [visible, setVisible] = useState(false);
-  const [displayList, setDisplayList] = useState<Book[]>(books);
+  const [displayList, setDisplayList] = useState<Book[]>(() =>
+    books.filter((b) => !isAwardBook(b))
+  );
 
   useEffect(() => {
     const fetchLatest = async () => {
@@ -26,7 +29,7 @@ export function RecentlyAddedBooksSection({ books }: { books: Book[] }) {
       try {
         const res = await fetch(`/api/publishing?scope=public-books&pageSize=20&_t=${Date.now()}`, { cache: "no-store" });
         const data = await res.json();
-        let apiBooks: Book[] = data.items || [];
+        let apiBooks: Book[] = (data.items || []).filter((ab: Book) => !isAwardBook(ab));
         if (dIds.length > 0) {
           apiBooks = apiBooks.filter((ab) => !dIds.includes(ab.id) && !dIds.includes(ab.slug) && !dIds.includes((ab.title || "").toLowerCase()));
         }
@@ -40,11 +43,11 @@ export function RecentlyAddedBooksSection({ books }: { books: Book[] }) {
         if (apiBooks.length > 0) {
           setDisplayList(apiBooks.slice(0, 4));
         } else {
-          const filteredInitial = books.filter((b) => !dIds.includes(b.id) && !dIds.includes(b.slug) && !dIds.includes((b.title || "").toLowerCase()));
+          const filteredInitial = books.filter((b) => !isAwardBook(b) && !dIds.includes(b.id) && !dIds.includes(b.slug) && !dIds.includes((b.title || "").toLowerCase()));
           setDisplayList(filteredInitial.slice(0, 4));
         }
       } catch {
-        const filteredInitial = books.filter((b) => !dIds.includes(b.id) && !dIds.includes(b.slug) && !dIds.includes((b.title || "").toLowerCase()));
+        const filteredInitial = books.filter((b) => !isAwardBook(b) && !dIds.includes(b.id) && !dIds.includes(b.slug) && !dIds.includes((b.title || "").toLowerCase()));
         setDisplayList(filteredInitial.slice(0, 4));
       }
     };
@@ -137,7 +140,7 @@ export function RecentlyAddedBooksSection({ books }: { books: Book[] }) {
                 className="animate-book-float group block"
                 style={{ animationDelay: `${i * 450}ms` }}
               >
-                <div className="relative aspect-[2/3] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/40 shadow-[0_20px_45px_rgba(0,0,0,0.6)] group-hover:border-[#F7DF8B] group-hover:shadow-[0_24px_55px_rgba(212,175,55,0.3)] group-hover:[transform:rotate(-2deg)_scale(1.03)] transition-all duration-500">
+                <div className="relative h-[400px] sm:h-[440px] rounded-2xl overflow-hidden bg-[#050505] p-2 border-2 border-[#D4AF37]/40 shadow-[0_20px_45px_rgba(0,0,0,0.6)] group-hover:border-[#F7DF8B] group-hover:shadow-[0_24px_55px_rgba(212,175,55,0.3)] group-hover:[transform:rotate(-2deg)_scale(1.03)] transition-all duration-500 flex items-center justify-center">
                   <img
                     src={book.cover_url || FALLBACK_COVER}
                     alt={book.title}
@@ -149,7 +152,7 @@ export function RecentlyAddedBooksSection({ books }: { books: Book[] }) {
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src = FALLBACK_COVER;
                     }}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />

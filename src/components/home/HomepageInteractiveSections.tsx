@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Award, Bell, BookOpen, Calendar, CheckCircle2, ChevronLeft, ChevronRight, Clock, Compass, ExternalLink, Eye, Feather, Globe, Headphones, MapPin, Mic2, Pause, Play, Radio, RefreshCw, RotateCw, Search, Star, Users, Video, X } from "lucide-react";
 import { useAudioPlayer } from "../layout/AudioPlayerContext";
 import { PodcastBookGrid } from "@/components/books/PodcastBookGrid";
+import { isAwardBook } from "@/lib/awards";
 import type { Article, Book, Broadcast } from "@/lib/db/types";
 
 const INTRO_VIDEO_URL = "/media/hero-video.mp4";
@@ -1151,10 +1152,18 @@ export function TrendingBooksSection({ dbBooks = [] }: { dbBooks?: Book[] }) {
 
   const rawDbBooks = liveDbBooks.length > 0 ? liveDbBooks : dbBooks;
   const currentDbBooks = rawDbBooks.filter(
-    (b) => !deletedIds.includes(b.id) && !(b.slug && deletedIds.includes(b.slug)) && !deletedIds.includes((b.title || "").toLowerCase())
+    (b) =>
+      !isAwardBook(b) &&
+      !deletedIds.includes(b.id) &&
+      !(b.slug && deletedIds.includes(b.slug)) &&
+      !deletedIds.includes((b.title || "").toLowerCase())
   );
   const filteredTrendingPool = TRENDING_BOOKS_POOL.filter(
-    (b) => !deletedIds.includes(b.id) && !(b.slug && deletedIds.includes(b.slug)) && !deletedIds.includes((b.title || "").toLowerCase())
+    (b) =>
+      !isAwardBook(b) &&
+      !deletedIds.includes(b.id) &&
+      !(b.slug && deletedIds.includes(b.slug)) &&
+      !deletedIds.includes((b.title || "").toLowerCase())
   );
 
   const mergedPool: TrendingNetworkBook[] = [
@@ -1309,7 +1318,7 @@ export function TrendingBooksSection({ dbBooks = [] }: { dbBooks?: Book[] }) {
                   onClick={() => handleOpenOverview(b)}
                   className="my-auto py-2 flex flex-col items-center cursor-pointer"
                 >
-                  <div className="animate-book-float relative w-full max-w-[360px] aspect-[2/3] rounded-2xl overflow-hidden border-2 border-[#D4AF37]/60 shadow-[0_22px_45px_rgba(0,0,0,0.9)] group-hover:border-[#F7DF8B] transition-transform duration-500">
+                  <div className="animate-book-float relative w-full max-w-[460px] h-[440px] sm:h-[520px] rounded-2xl overflow-hidden bg-[#050505] p-2 border-2 border-[#D4AF37]/60 shadow-[0_22px_45px_rgba(0,0,0,0.9)] group-hover:border-[#F7DF8B] transition-transform duration-500 flex items-center justify-center">
                     <img
                       src={useFallback ? b.fallbackCover : b.coverUrl}
                       alt={b.title}
@@ -1321,7 +1330,7 @@ export function TrendingBooksSection({ dbBooks = [] }: { dbBooks?: Book[] }) {
                       onError={() =>
                         setFallbackMap((prev) => ({ ...prev, [b.id]: true }))
                       }
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
                       loading="lazy"
                     />
                   </div>
@@ -1557,7 +1566,12 @@ export function OnTheShelfDirectorySection({ books }: { books: Book[] }) {
   const rawBooks = liveBooks.length > 0 ? liveBooks : books;
   const seenShelfKeys = new Set<string>();
   const activeBooks = rawBooks.filter((b) => {
-    if (deletedIds.includes(b.id) || deletedIds.includes(b.slug) || deletedIds.includes((b.title || "").toLowerCase())) {
+    if (
+      isAwardBook(b) ||
+      deletedIds.includes(b.id) ||
+      deletedIds.includes(b.slug) ||
+      deletedIds.includes((b.title || "").toLowerCase())
+    ) {
       return false;
     }
     const key = (b.title || b.slug || b.id).trim().toLowerCase();
@@ -1635,16 +1649,16 @@ export function OnTheShelfDirectorySection({ books }: { books: Book[] }) {
           ))}
         </div>
 
-        {/* Refined 5-Column Book Showcase Shelf */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+        {/* Refined Book Showcase Shelf — larger cards so all cover details show edge to edge */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
           {displayBooks.map((book) => (
             <Link
               key={book.id}
               href={`/books/${book.slug}`}
-              className="group rounded-2xl bg-[#121212] border border-[#D4AF37]/35 p-4 hover:border-[#F7DF8B] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between shadow-lg"
+              className="group rounded-2xl bg-[#121212] border border-[#D4AF37]/35 p-5 hover:border-[#F7DF8B] hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between shadow-lg"
             >
               <div>
-                <div className="aspect-[2/3] rounded-xl overflow-hidden bg-[#050505] mb-3.5 border border-[#D4AF37]/25 relative">
+                <div className="h-[380px] sm:h-[420px] rounded-xl overflow-hidden bg-[#050505] p-2 mb-4 border border-[#D4AF37]/25 relative flex items-center justify-center">
                   <img
                     src={
                       book.cover_url || "/media/covers/the-glass-meridian.jpg"
@@ -1654,7 +1668,7 @@ export function OnTheShelfDirectorySection({ books }: { books: Book[] }) {
                       (e.currentTarget as HTMLImageElement).src =
                         "/media/covers/the-glass-meridian.jpg";
                     }}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
                     loading="lazy"
                   />
                 </div>

@@ -83,8 +83,8 @@ export function BookCard({
 
   return (
     <article className="group bg-white rounded-2xl border border-[#D4AF37]/25 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
-      <div className="relative aspect-[2/3] bg-[#080808] overflow-hidden">
-        <Link href={`/books/${book.slug}`} className="block w-full h-full">
+      <div className="relative h-[380px] sm:h-[420px] bg-[#080808] p-2 overflow-hidden">
+        <Link href={`/books/${book.slug}`} className="flex items-center justify-center w-full h-full">
           <img
             src={imgSrc}
             alt={`Cover of ${book.title} by ${book.author_name || "LVN Author"}`}
@@ -94,7 +94,7 @@ export function BookCard({
               }
             }}
             onError={() => setImgSrc(FALLBACK_BOOK_COVER)}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
             loading="lazy"
           />
         </Link>

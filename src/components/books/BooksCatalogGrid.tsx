@@ -4,18 +4,21 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { BookCard } from "@/components/ui/Cards";
+import { isAwardBook } from "@/lib/awards";
 import type { Book } from "@/lib/db/types";
 
 export function BooksCatalogGrid({ initialBooks = [] }: { initialBooks?: Book[] }) {
-  const [books, setBooks] = useState<Book[]>(initialBooks);
+  const [books, setBooks] = useState<Book[]>(() =>
+    initialBooks.filter((b) => !isAwardBook(b))
+  );
 
   useEffect(() => {
     const syncBooks = () => {
-      let merged = [...initialBooks];
+      let merged = initialBooks.filter((b) => !isAwardBook(b));
       try {
         const stored: any[] = JSON.parse(
           localStorage.getItem("lvn_custom_published_books") || "[]"
-        );
+        ).filter((b: any) => !isAwardBook(b));
         if (stored.length > 0) {
           merged = [
             ...stored,
