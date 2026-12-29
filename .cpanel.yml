@@ -1,0 +1,3 @@
+deployment:
+  tasks:
+    - /bin/bash scripts/deploy-holiday.sh
