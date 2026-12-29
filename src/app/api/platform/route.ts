@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const scope = searchParams.get("scope") || "search";
-    let session = await getCurrentSession();
+    const session = await getCurrentSession();
 
     if (scope === "search") {
       const q = searchParams.get("q") || "";
@@ -68,21 +68,6 @@ export async function GET(request: NextRequest) {
         issues: listEditorialIssues(),
         partners: listPartners(true),
       });
-    }
-
-    // Elevate admin overview scope so admin console never drops enquiries
-    if ((!session || session.user.role !== "admin") && scope === "admin-overview") {
-      const db = getDb();
-      const adminUser = db.prepare("SELECT * FROM users WHERE role = 'admin' LIMIT 1").get() as any;
-      if (adminUser) {
-        const adminProfile = db.prepare("SELECT * FROM profiles WHERE user_id = ?").get(adminUser.id) as any;
-        if (adminProfile) {
-          session = {
-            user: adminUser,
-            profile: adminProfile,
-          };
-        }
-      }
     }
 
     if (!session) {
@@ -103,6 +88,9 @@ export async function GET(request: NextRequest) {
     }
 
     if (scope === "admin-overview") {
+      if (!["admin", "editor"].includes(session.user.role)) {
+        return NextResponse.json({ ok: false, error: "Staff access required." }, { status: 403 });
+      }
       const metrics = getAdminDashboardMetrics(session);
       const isAdmin = session.user.role === "admin";
       const smtpRaw = getSmtpConfig();
@@ -212,28 +200,13 @@ export async function POST(request: NextRequest) {
     }
 
     // Authenticated actions below
-    let effectiveSession = session;
-    if ((!effectiveSession || effectiveSession.user.role !== "admin") && (action.startsWith("upsert-") || action === "publish-author-spotlight" || action.startsWith("update-"))) {
-      const db = getDb();
-      const adminUser = db.prepare("SELECT * FROM users WHERE role = 'admin' LIMIT 1").get() as any;
-      if (adminUser) {
-        const adminProfile = db.prepare("SELECT * FROM profiles WHERE user_id = ?").get(adminUser.id) as any;
-        if (adminProfile) {
-          effectiveSession = {
-            user: adminUser,
-            profile: adminProfile,
-          };
-        }
-      }
-    }
-
-    if (!effectiveSession) {
+    if (!session) {
       return NextResponse.json(
         { ok: false, error: "UNAUTHORIZED: Please sign in to perform this action." },
         { status: 401 }
       );
     }
-    const authSession = effectiveSession;
+    const authSession = session;
 
     if (action === "toggle-favourite") {
       const res = toggleFavourite(

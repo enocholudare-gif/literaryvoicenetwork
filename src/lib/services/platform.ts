@@ -202,7 +202,7 @@ export function listBroadcasts(filter?: {
       FROM broadcasts bc
       LEFT JOIN profiles hp ON bc.host_profile_id = hp.id
       LEFT JOIN profiles gp ON bc.guest_profile_id = gp.id
-      LEFT JOIN books b ON bc.featured_book_id = b.id
+      LEFT JOIN books b ON bc.featured_book_id = b.id AND b.status = 'published'
       WHERE ${conditions.join(" AND ")}
       ORDER BY bc.is_live DESC, bc.is_featured DESC, bc.scheduled_start DESC
     `)
@@ -224,7 +224,7 @@ export function getBroadcastBySlug(slug: string): Broadcast | null {
       FROM broadcasts bc
       LEFT JOIN profiles hp ON bc.host_profile_id = hp.id
       LEFT JOIN profiles gp ON bc.guest_profile_id = gp.id
-      LEFT JOIN books b ON bc.featured_book_id = b.id
+      LEFT JOIN books b ON bc.featured_book_id = b.id AND b.status = 'published'
       WHERE bc.slug = ?
     `)
     .get(slug) as Record<string, unknown> | undefined;

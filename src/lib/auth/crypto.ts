@@ -36,11 +36,14 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   }
 }
 
+const localSecret = randomBytes(48).toString("hex");
 function getSessionSecret(): string {
-  return (
-    process.env.LVN_SESSION_SECRET ||
-    "lvn-production-grade-fallback-secret-key-2026-literary-voices-network"
-  );
+  const secret = process.env.LVN_SESSION_SECRET;
+  if (secret && secret.length >= 32) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Configure LVN_SESSION_SECRET before starting the site.");
+  }
+  return localSecret;
 }
 
 export interface SessionPayload {

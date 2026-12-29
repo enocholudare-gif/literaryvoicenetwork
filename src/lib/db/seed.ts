@@ -69,7 +69,11 @@ export function seedDatabase(db: DatabaseSync): void {
   }
 
   const now = "2026-10-23T12:00:00.000Z";
-  const defaultPasswordHash = hashPassword("LvnPass2026!");
+  const initial = process.env.LVN_INITIAL_ADMIN_PASSWORD;
+  if (process.env.NODE_ENV === "production" && (!initial || initial.length < 16)) {
+    throw new Error("Set a unique LVN_INITIAL_ADMIN_PASSWORD of 16+ characters for initial setup.");
+  }
+  const defaultPasswordHash = hashPassword(crypto.randomUUID());
 
   db.exec("BEGIN TRANSACTION");
   try {
@@ -93,7 +97,7 @@ export function seedDatabase(db: DatabaseSync): void {
     insertUser.run(
       "user-admin-eleanor",
       "perrycreativity@gmail.com",
-      defaultPasswordHash,
+      initial ? hashPassword(initial) : defaultPasswordHash,
       "admin",
       prefs,
       now,

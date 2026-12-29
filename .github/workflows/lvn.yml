@@ -1,0 +1,72 @@
+name: Literary Voice Network cPanel build
+on:
+  push:
+    branches: [main, cpanel-build]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'enocholudare-gif/literaryvoicenetwork'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      LVN_SQLITE_PATH: ":memory:"
+      LVN_SKIP_AUTO_SEED: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/test-catalog.cjs && node --require tsx/cjs scripts/test-access.cjs
+      - run: npm run build
+      - name: Package only compiled Next.js output
+        run: |
+          test -s .next/BUILD_ID
+          test -d .next/static
+          test -d .next/server
+          tar --exclude=.next/cache --exclude=.next/trace -czf lvn-next.tar.gz .next
+          sha256sum lvn-next.tar.gz > lvn-next.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lvn-next-${{ github.sha }}
+          path: |
+            lvn-next.tar.gz
+            lvn-next.sha256
+          retention-days: 7
+  transfer:
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.LVN_TRANSFER == 'enabled'
+    runs-on: ubuntu-latest
+    environment: literaryvoice
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lvn-next-${{ github.sha }}
+      - name: Stage archive outside live web root
+        env:
+          HOST: ${{ secrets.LVN_SFTP_HOST }}
+          LOGIN: ${{ secrets.LVN_SFTP_USER }}
+          KEY: ${{ secrets.LVN_SFTP_KEY }}
+          KNOWN: ${{ secrets.LVN_KNOWN_HOSTS }}
+          PORT: ${{ vars.LVN_SFTP_PORT || '22' }}
+        run: |
+          set -eu
+          sha256sum -c lvn-next.sha256
+          umask 077
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$LOGIN" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ && "$PORT" =~ ^[0-9]+$ ]]
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$KNOWN" > "$RUNNER_TEMP/hosts"
+          sftp -b - -P "$PORT" -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/hosts" "$LOGIN@$HOST" <<EOF
+          cd lvn-incoming
+          mkdir $GITHUB_SHA
+          cd $GITHUB_SHA
+          put lvn-next.tar.gz
+          put lvn-next.sha256
+          EOF

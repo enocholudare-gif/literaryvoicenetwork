@@ -37,7 +37,7 @@ import type {
 
 const SPOTIFY_URL =
   "https://open.spotify.com/user/31lygcpwpx6g66kako3vx25pa4fu?si=2rDuJW9YSeWLWsdYnLVJ_w&utm_source=copy-link";
-const ORBITTECH_URL = "https://orbittechportfolio.vercel.app/";
+const ORBITTECH_URL = "https://orbittech.com.ng/";
 const CONTACT_WHATSAPP = "https://wa.me/13678481372";
 const CONTACT_PHONE = "+1 (367) 848-1372";
 

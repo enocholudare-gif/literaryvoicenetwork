@@ -359,7 +359,11 @@ export function createBookDraft(
   let publishedAt: string | null = null;
   let scheduledFor: string | null = null;
 
-  if (options?.publishImmediately || ctx.user.role === "admin" || ctx.user.role === "editor") {
+  const staff = ctx.user.role === "admin" || ctx.user.role === "editor";
+  if (!staff && (options?.publishImmediately || options?.scheduledFor)) {
+    throw new Error("FORBIDDEN: Only staff may publish or schedule books.");
+  }
+  if (staff && (options?.publishImmediately || !options?.scheduledFor)) {
     targetStatus = "published";
     publishedAt = now;
   } else if (options?.scheduledFor) {
@@ -448,8 +452,8 @@ export function createBookDraft(
 
   const rawDesc = parsed.description?.trim();
   const description = rawDesc && rawDesc.length > 0 ? rawDesc : "A featured literary work on the Literary Voices Network.";
-  const isFeatured = parsed.isFeatured ? 1 : (options?.publishImmediately ? 1 : 0);
-  const editorialRec = parsed.editorialRecommendation ? 1 : 0;
+  const isFeatured = staff && (parsed.isFeatured || options?.publishImmediately) ? 1 : 0;
+  const editorialRec = staff && parsed.editorialRecommendation ? 1 : 0;
   const initialViews = parsed.viewCount || Math.floor(Math.random() * 800) + 1150;
 
   const secGenres = Array.from(
@@ -567,8 +571,7 @@ export function updateBook(
     !isStaff &&
     existing.status !== "draft" &&
     existing.status !== "revision_requested" &&
-    existing.status !== "submitted" &&
-    existing.status !== "published"
+    existing.status !== "submitted"
   ) {
     throw new Error(`FORBIDDEN: Cannot edit book in '${existing.status}' status.`);
   }
