@@ -1,3 +1,4 @@
+import { HolidayWelcome } from "@/components/home/HolidayWelcome";
 import React from "react";
 import { HeroVideoSection } from "@/components/home/HeroVideoSection";
 import {
@@ -30,6 +31,7 @@ export default async function HomePage() {
 
   return (
     <div>
+      <HolidayWelcome />
       {/* 1. Hero video + dedicated On Air Now player strip */}
       <HeroVideoSection settings={settings} featuredBroadcast={broadcasts[0] || null} />
 
