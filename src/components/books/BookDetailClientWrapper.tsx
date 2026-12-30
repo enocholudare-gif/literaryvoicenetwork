@@ -1,4 +1,5 @@
 "use client";
+import { readCachedBooks } from "@/lib/readCachedBooks";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -51,9 +52,7 @@ export function BookDetailClientWrapper({
     // Attempt client-side retrieval from localStorage or server API for newly published books
     let didFind = false;
     try {
-      const stored: any[] = JSON.parse(
-        localStorage.getItem("lvn_custom_published_books") || "[]"
-      );
+      const stored: any[] = readCachedBooks();
       const cleanSlug = slug.toLowerCase().trim();
       const cleanBase = cleanSlug.replace(/-2$/, "");
       const found = stored.find((b: any) => {

@@ -1,4 +1,5 @@
 "use client";
+import { readCachedBooks } from "@/lib/readCachedBooks";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -16,9 +17,7 @@ export function BooksCatalogGrid({ initialBooks = [] }: { initialBooks?: Book[] 
     const syncBooks = () => {
       let merged = initialBooks.filter((b) => !isAwardBook(b));
       try {
-        const stored: any[] = JSON.parse(
-          localStorage.getItem("lvn_custom_published_books") || "[]"
-        ).filter((b: any) => !isAwardBook(b));
+        const stored: any[] = readCachedBooks().filter((b: any) => !isAwardBook(b));
         if (stored.length > 0) {
           merged = [
             ...stored,

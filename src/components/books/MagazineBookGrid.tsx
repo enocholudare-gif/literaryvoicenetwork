@@ -1,4 +1,5 @@
 "use client";
+import { readCachedBooks } from "@/lib/readCachedBooks";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -27,9 +28,7 @@ export function MagazineBookGrid({ initialBooks }: { initialBooks: Book[] }) {
       } catch {}
 
       try {
-        const stored: any[] = JSON.parse(
-          localStorage.getItem("lvn_custom_published_books") || "[]"
-        );
+        const stored: any[] = readCachedBooks();
         const magazineCustom = stored.filter(
           (b) =>
             (b.genre && b.genre.toLowerCase().includes("magazine")) ||

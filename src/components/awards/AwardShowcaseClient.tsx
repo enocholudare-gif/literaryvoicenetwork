@@ -1,4 +1,5 @@
 "use client";
+import { readCachedBooks } from "@/lib/readCachedBooks";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -31,9 +32,7 @@ export function AwardShowcaseClient({ initialBooks }: { initialBooks: Book[] }) 
       } catch {}
 
       try {
-        const stored: Book[] = JSON.parse(
-          localStorage.getItem("lvn_custom_published_books") || "[]"
-        );
+        const stored: Book[] = readCachedBooks();
         if (stored.length > 0) {
           merged = [
             ...stored,

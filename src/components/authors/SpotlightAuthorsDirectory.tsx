@@ -1,4 +1,5 @@
 "use client";
+import { readCachedBooks } from "@/lib/readCachedBooks";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -24,9 +25,7 @@ export function SpotlightAuthorsDirectory({
         const storedAuthors: any[] = JSON.parse(
           localStorage.getItem("lvn_custom_spotlight_authors") || "[]"
         );
-        const storedBooks: any[] = JSON.parse(
-          localStorage.getItem("lvn_custom_published_books") || "[]"
-        );
+        const storedBooks: any[] = readCachedBooks();
 
         // Extract author entries from published books
         const bookAuthors: any[] = storedBooks
