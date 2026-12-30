@@ -70,3 +70,45 @@ jobs:
           put lvn-next.tar.gz
           put lvn-next.sha256
           EOF
+  activate:
+    needs: transfer
+    if: github.ref == 'refs/heads/main' && vars.LVN_ACTIVATE == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: literaryvoice
+    concurrency:
+      group: literaryvoice-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lvn-next-${{ github.sha }}
+      - name: Verify and activate this release using the restricted host command
+        env:
+          HOST: ${{ secrets.LVN_SFTP_HOST }}
+          LOGIN: ${{ secrets.LVN_DEPLOY_USER }}
+          KEY: ${{ secrets.LVN_DEPLOY_KEY }}
+          KNOWN: ${{ secrets.LVN_KNOWN_HOSTS }}
+          PORT: ${{ vars.LVN_SFTP_PORT || '22' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          sha256sum -c lvn-next.sha256
+          digest=$(sha256sum lvn-next.tar.gz | cut -d' ' -f1)
+          build=$(tar -xOzf lvn-next.tar.gz .next/BUILD_ID)
+          [[ "$build" =~ ^[A-Za-z0-9_-]+$ ]]
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$LOGIN" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ && "$PORT" =~ ^[0-9]+$ ]]
+          printf '%s\n' "$KEY" > "$RUNNER_TEMP/deploy_key"
+          printf '%s\n' "$KNOWN" > "$RUNNER_TEMP/hosts"
+          ssh -T -o BatchMode=yes -o ConnectTimeout=20 -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/hosts" -p "$PORT" -i "$RUNNER_TEMP/deploy_key" "$LOGIN@$HOST" "lvn-activate $GITHUB_SHA $digest"
+          for domain in literaryvoicenetwork.org www.literaryvoicenetwork.org; do
+            for attempt in 1 2 3 4; do
+              if curl -fsS --max-time 15 "https://$domain/?release=$GITHUB_SHA" -o home.html && grep -Fq "$build" home.html; then
+                break
+              fi
+              if [ "$attempt" = 4 ]; then echo "::error::Release not verified on $domain. Contact host before retrying."; exit 1; fi
+              sleep 10
+            done
+          done

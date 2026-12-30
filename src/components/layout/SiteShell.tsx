@@ -1,5 +1,6 @@
 "use client";
 
+import { FestiveLogo } from "./FestiveLogo";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -490,7 +491,7 @@ export function SiteShell({
             className="flex items-center gap-2.5 group shrink-0 min-w-0"
           >
             <div className="group-hover:scale-105 transition-transform duration-300 shrink-0">
-              <img src="/logo.png" alt="LVN Crest" className="size-10 object-contain rounded-lg" />
+              <FestiveLogo size={40} />
             </div>
             <div className="leading-tight">
               <span className="block font-serif-display text-xs sm:text-sm font-bold tracking-tight brand-name-transition">
@@ -941,7 +942,7 @@ export function SiteShell({
             {/* Brand & Dispatch Column */}
             <div className="lg:col-span-2 space-y-4">
               <Link href="/" className="flex items-center gap-3 group">
-                <img src="/logo.png" alt="LVN Crest" className="size-11 object-contain rounded-lg" />
+                <FestiveLogo size={44} />
                 <div>
                   <p className="font-serif-display text-lg font-bold brand-name-transition">
                     Literary Voices Network

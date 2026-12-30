@@ -1,4 +1,5 @@
 ﻿"use client";
+import { FestiveLogo, festiveYear } from "../layout/FestiveLogo";
 import { useEffect, useState, useRef } from "react";
 
 function celebrate(canvas: HTMLCanvasElement) {
@@ -25,7 +26,7 @@ function celebrate(canvas: HTMLCanvasElement) {
     pen.globalCompositeOperation="lighter";
     const radius=Math.min(w*.32,h*.28,260);
     for(const b of bursts){
-      const t=(now-start)/1000-b.delay;
+      const t=((now-start)/1000-b.delay+5.26)%4.86-.4;
       if(t<-.4||t>1.7) continue;
       const x=w*b.x,y=h*b.y;
       if(t<0){
@@ -84,7 +85,7 @@ function celebrate(canvas: HTMLCanvasElement) {
       pen.beginPath();pen.ellipse(-.47,-.68,.09,.25,.65,0,Math.PI*2);pen.fill();
       pen.restore();
     }
-    if(now-start<6000) frame=requestAnimationFrame(draw);
+    frame=requestAnimationFrame(draw);
   };
   frame=requestAnimationFrame(draw);
   return ()=>cancelAnimationFrame(frame);
@@ -95,24 +96,19 @@ export function HolidayWelcome(){
   const canvas=useRef<HTMLCanvasElement>(null);
   const [year,setYear]=useState(0);
   useEffect(()=>{
-    const date=new Date(), month=date.getMonth(), day=date.getDate();
-    if(!((month===11 && day>=20)||(month===0 && day<=7))) return;
-    const next=date.getFullYear()+(month===11?1:0);
-    try { if(sessionStorage.getItem("lvn-holiday-"+next)) return; } catch {}
+    const next = festiveYear(new Date());
+    try { if(sessionStorage.getItem("lvn-entered-"+next)) return; } catch {}
     setYear(next);
   },[]);
   useEffect(()=>{
     const el=dialog.current;
     if(!year || !el || !el.showModal) return;
     el.showModal();
-    try { sessionStorage.setItem("lvn-holiday-"+year,"1"); } catch {}
     const previous=document.documentElement.style.overflow;
     document.documentElement.style.overflow="hidden";
-    const timer=window.setTimeout(()=>setYear(0),6000);
     const stop=canvas.current && !matchMedia("(prefers-reduced-motion: reduce)").matches
       ? celebrate(canvas.current) : undefined;
     return ()=>{
-      clearTimeout(timer);
       stop?.();
       document.documentElement.style.overflow=previous;
       el.close();
@@ -120,19 +116,22 @@ export function HolidayWelcome(){
   },[year]);
   if(!year) return null;
   return (
-    <dialog ref={dialog} aria-labelledby="lvn-greeting" onCancel={()=>setYear(0)}
+    <dialog ref={dialog} aria-labelledby="lvn-greeting" onCancel={event=>event.preventDefault()}
       style={{position:"fixed",inset:0,width:"100%",maxWidth:"100%",height:"100dvh",maxHeight:"100%",margin:0,border:0,padding:0,color:"#ffe3a0",background:"radial-gradient(ellipse at 50% 115%,#533221,#151932 47%,#050716 88%)"}}>
       <canvas ref={canvas} aria-hidden="true" style={{position:"absolute",inset:0,width:"100%",height:"100%"}}/>
-      <div style={{position:"relative",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",minHeight:"100%",padding:"24px 12px",background:"radial-gradient(ellipse at center,#090c20cb,transparent 68%)"}}>
-        <svg width="40" height="34" viewBox="0 0 40 34" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M20 8Q12 2 2 4V27Q12 25 20 31Q28 25 38 27V4Q28 2 20 8V31"/></svg>
+      <div style={{position:"relative",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",minHeight:"100%",padding:"48px 12px 24px",background:"radial-gradient(ellipse at center,#090c20cb,transparent 68%)"}}>
+        <FestiveLogo size={64} festive />
         <p style={{fontSize:"clamp(10px,2.5vw,13px)",letterSpacing:".22em",marginTop:12}}>LITERARY VOICES NETWORK</p>
         <h2 id="lvn-greeting" style={{fontFamily:"var(--font-serif),Georgia,serif",fontSize:"clamp(28px,min(9vw,12vh),106px)",lineHeight:1.14,letterSpacing:"-.035em",margin:"4vh 0 0",color:"#fff8e6"}}>
           Merry Christmas<br/><em style={{color:"#ffda83"}}>&amp; Happy New Year</em>
         </h2>
         <p style={{margin:"2vh 0",fontSize:"clamp(22px,5vh,44px)",letterSpacing:".2em",fontFamily:"var(--font-serif),Georgia,serif"}}>✧ {year} ✧</p>
         <p style={{color:"#f7eddf",margin:"0 auto 4vh",fontSize:"clamp(14px,2vw,18px)"}}>Here’s to another year of stories worth sharing.</p>
-        <button type="button" onClick={()=>setYear(0)} className="inline-flex items-center gap-3 rounded-full bg-[#ffdb87] px-6 py-3 text-sm font-bold text-[#191329] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-          Enter website <span aria-hidden="true">?</span>
+        <button type="button" onClick={()=>{
+          try { sessionStorage.setItem("lvn-entered-"+year,"1"); } catch {}
+          setYear(0);
+        }} className="inline-flex items-center gap-3 rounded-full bg-[#ffdb87] px-6 py-3 text-sm font-bold text-[#191329] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+          Enter Website <span aria-hidden="true">&rarr;</span>
         </button>
       </div>
     </dialog>
